@@ -1,0 +1,7 @@
+dataset,openml_id,rows,features,classes,majority_share,in_TabPFN_paper
+diabetes,37,768,8,2,0.651,no
+vehicle,54,846,18,4,0.258,yes
+credit-g,31,1000,20,2,0.7,no
+bank-marketing,1461,10000,16,2,0.883,no
+spambase,44,4601,57,2,0.606,no
+segment,40984,2310,16,7,0.143,yes

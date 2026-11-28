@@ -1,0 +1,61 @@
+dataset,model,fold,best_params
+diabetes,logreg,0,{'clf__C': 0.1}
+diabetes,logreg,1,{'clf__C': 0.1}
+diabetes,logreg,2,{'clf__C': 0.1}
+diabetes,logreg,3,{'clf__C': 1}
+diabetes,logreg,4,{'clf__C': 0.1}
+diabetes,knn,0,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+diabetes,knn,1,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+diabetes,knn,2,"{'clf__n_neighbors': 31, 'clf__weights': 'uniform'}"
+diabetes,knn,3,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+diabetes,knn,4,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+vehicle,logreg,0,{'clf__C': 10}
+vehicle,logreg,1,{'clf__C': 100}
+vehicle,logreg,2,{'clf__C': 10}
+vehicle,logreg,3,{'clf__C': 10}
+vehicle,logreg,4,{'clf__C': 100}
+vehicle,knn,0,"{'clf__n_neighbors': 15, 'clf__weights': 'distance'}"
+vehicle,knn,1,"{'clf__n_neighbors': 15, 'clf__weights': 'distance'}"
+vehicle,knn,2,"{'clf__n_neighbors': 15, 'clf__weights': 'distance'}"
+vehicle,knn,3,"{'clf__n_neighbors': 11, 'clf__weights': 'distance'}"
+vehicle,knn,4,"{'clf__n_neighbors': 7, 'clf__weights': 'distance'}"
+credit-g,logreg,0,{'clf__C': 0.1}
+credit-g,logreg,1,{'clf__C': 0.1}
+credit-g,logreg,2,{'clf__C': 0.1}
+credit-g,logreg,3,{'clf__C': 0.1}
+credit-g,logreg,4,{'clf__C': 0.1}
+credit-g,knn,0,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+credit-g,knn,1,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+credit-g,knn,2,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+credit-g,knn,3,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+credit-g,knn,4,"{'clf__n_neighbors': 21, 'clf__weights': 'distance'}"
+bank-marketing,logreg,0,{'clf__C': 0.1}
+bank-marketing,logreg,1,{'clf__C': 0.1}
+bank-marketing,logreg,2,{'clf__C': 1}
+bank-marketing,logreg,3,{'clf__C': 0.1}
+bank-marketing,logreg,4,{'clf__C': 0.1}
+bank-marketing,knn,0,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+bank-marketing,knn,1,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+bank-marketing,knn,2,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+bank-marketing,knn,3,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+bank-marketing,knn,4,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+spambase,logreg,0,{'clf__C': 100}
+spambase,logreg,1,{'clf__C': 1}
+spambase,logreg,2,{'clf__C': 100}
+spambase,logreg,3,{'clf__C': 100}
+spambase,logreg,4,{'clf__C': 1}
+spambase,knn,0,"{'clf__n_neighbors': 15, 'clf__weights': 'distance'}"
+spambase,knn,1,"{'clf__n_neighbors': 15, 'clf__weights': 'distance'}"
+spambase,knn,2,"{'clf__n_neighbors': 15, 'clf__weights': 'distance'}"
+spambase,knn,3,"{'clf__n_neighbors': 21, 'clf__weights': 'distance'}"
+spambase,knn,4,"{'clf__n_neighbors': 21, 'clf__weights': 'distance'}"
+segment,logreg,0,{'clf__C': 100}
+segment,logreg,1,{'clf__C': 100}
+segment,logreg,2,{'clf__C': 100}
+segment,logreg,3,{'clf__C': 100}
+segment,logreg,4,{'clf__C': 100}
+segment,knn,0,"{'clf__n_neighbors': 15, 'clf__weights': 'distance'}"
+segment,knn,1,"{'clf__n_neighbors': 21, 'clf__weights': 'distance'}"
+segment,knn,2,"{'clf__n_neighbors': 15, 'clf__weights': 'distance'}"
+segment,knn,3,"{'clf__n_neighbors': 31, 'clf__weights': 'distance'}"
+segment,knn,4,"{'clf__n_neighbors': 21, 'clf__weights': 'distance'}"
