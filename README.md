@@ -50,9 +50,11 @@ commit the token. To run the optional smoke test after authentication, use
 `$env:RUN_TABPFN_TESTS='1'; python -m unittest discover -s tests`.
 
 After all five folds are present for each model, build the main summary and
-ROC-AUC box plot with `python src/summarize_results.py`. Supply a verified
-paper-score CSV with columns `dataset,model,roc_auc` using
-`--paper-scores results/paper_scores.csv` to add per-dataset paper values.
+ROC-AUC box plot with
+`python src/summarize_results.py --paper-scores results/paper_scores.csv`.
+The verified paper-score file records the means, standard deviations,
+benchmark, and OpenML task IDs from the [official Supplementary Table 1](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-024-08328-6/MediaObjects/41586_2024_8328_MOESM1_ESM.pdf)
+(four-hour classification benchmark); our split and tuning protocol differs.
 Learning-curve experiments use the same outer test folds and nested
 stratified subsets; run them with `python src/run_learning_curves.py`, then
 plot complete results with `python src/plot_learning_curves.py`.

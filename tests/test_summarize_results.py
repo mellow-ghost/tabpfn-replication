@@ -30,6 +30,7 @@ class SummaryTests(unittest.TestCase):
             "dataset": "example",
             "model": "model_a",
             "roc_auc": 0.75,
+            "roc_auc_std": 0.02,
         }])
         summary, comparisons = build_summary(
             pd.DataFrame(rows), paper_scores=paper_scores
@@ -38,6 +39,7 @@ class SummaryTests(unittest.TestCase):
         model_a = summary[summary["model"] == "model_a"].iloc[0]
         self.assertAlmostEqual(model_a["roc_auc_mean"], 0.804)
         self.assertEqual(model_a["paper_roc_auc"], 0.75)
+        self.assertEqual(model_a["paper_roc_auc_mean_std"], "0.7500 ± 0.0200")
         self.assertEqual(model_a["average_roc_auc_rank"], 1.0)
         self.assertEqual(comparisons.iloc[0]["decision"], "clear win")
 

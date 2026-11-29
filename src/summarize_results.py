@@ -77,6 +77,8 @@ def build_summary(
 
     if paper_scores is None:
         summary["paper_roc_auc"] = np.nan
+        summary["paper_roc_auc_std"] = np.nan
+        summary["paper_roc_auc_mean_std"] = ""
     else:
         paper_columns = {"dataset", "model", "roc_auc"}
         missing_paper = paper_columns.difference(paper_scores.columns)
@@ -87,10 +89,24 @@ def build_summary(
         if paper_scores.duplicated(["dataset", "model"]).any():
             raise ValueError("Paper scores must have at most one row per dataset/model")
         summary = summary.merge(
-            paper_scores.rename(columns={"roc_auc": "paper_roc_auc"}),
+            paper_scores.rename(columns={
+                "roc_auc": "paper_roc_auc",
+                "roc_auc_std": "paper_roc_auc_std",
+            }),
             on=["dataset", "model"],
             how="left",
             validate="one_to_one",
+        )
+        if "paper_roc_auc_std" not in summary:
+            summary["paper_roc_auc_std"] = np.nan
+        summary["paper_roc_auc_mean_std"] = summary.apply(
+            lambda row: (
+                f"{row['paper_roc_auc']:.4f} ± {row['paper_roc_auc_std']:.4f}"
+                if pd.notna(row["paper_roc_auc"])
+                and pd.notna(row["paper_roc_auc_std"])
+                else ""
+            ),
+            axis=1,
         )
 
     for metric in METRICS:
