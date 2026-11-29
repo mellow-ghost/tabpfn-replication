@@ -76,3 +76,6 @@ python src/plot_roc_pr.py --datasets diabetes segment --models tabpfn xgboost
 OOF probabilities are saved per outer fold and reused on reruns. ROC curves
 are direct for binary data and macro one-vs-rest for multiclass; PR-AUC is
 reported only when the class-frequency ratio is at least 2:1.
+The current partial OOF run compares XGBoost with random forest on
+bank-marketing, Vehicle, and Segment; reselect the final best-model pair after
+TabPFN results are available.
