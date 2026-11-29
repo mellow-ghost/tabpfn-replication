@@ -1,0 +1,7 @@
+dataset,model,n_classes,imbalanced,roc_auc,pr_auc
+bank-marketing,xgboost,2,True,0.9247305708007859,0.5849962959550987
+bank-marketing,random_forest,2,True,0.9232959704194131,0.5848500563646734
+vehicle,xgboost,4,False,0.935179241285573,
+vehicle,random_forest,4,False,0.9306054383579521,
+segment,xgboost,7,False,0.9955074555074555,
+segment,random_forest,7,False,0.995543858498404,
