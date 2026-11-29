@@ -4,52 +4,91 @@ import pandas as pd
 from pathlib import Path
 from sklearn.preprocessing import LabelEncoder
 from sklearn.metrics import roc_auc_score, accuracy_score, f1_score
+from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
 from data import load
 
 OUT = Path("results/main_results.csv")
 TUNE_OUT = Path("results/tuning.csv")
 
-def _save(new, path, dataset, model_name):
+def _save(path, rows, key_columns):
+    if not rows:
+        return
+    new = pd.DataFrame(rows)
     if path.exists():
         old = pd.read_csv(path)
-        old = old[~((old.dataset == dataset) & (old.model == model_name))]
+        keys = new[key_columns].drop_duplicates()
+        old = old.merge(keys.assign(_replace=True), on=key_columns, how="left")
+        old = old[old["_replace"].isna()].drop(columns="_replace")
         new = pd.concat([old, new], ignore_index=True)
-    new.to_csv(path, index=False)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = path.with_suffix(path.suffix + ".tmp")
+    new.to_csv(temporary_path, index=False)
+    temporary_path.replace(path)
 
-def evaluate(model_name, make_model, dataset):
+def evaluate(model_name, make_model, dataset, folds=None):
     X, y = load(dataset)
     y = LabelEncoder().fit_transform(y)
     splits = json.load(open(f"splits/{dataset}.json"))
     n_classes = len(np.unique(y))
-    rows, tune_rows = [], []
+    rows = []
+    existing_results = set()
+    existing_tuning = set()
+    if OUT.exists():
+        prior = pd.read_csv(OUT)
+        existing_results = {
+            (row.dataset, row.model, int(row.fold))
+            for row in prior.itertuples()
+        }
+    if TUNE_OUT.exists():
+        prior = pd.read_csv(TUNE_OUT)
+        existing_tuning = {
+            (row.dataset, row.model, int(row.fold))
+            for row in prior.itertuples()
+        }
     for k, s in enumerate(splits):
-        tr, te = s["train"], s["test"]
+        if folds is not None and k not in folds:
+            continue
+        key = (dataset, model_name, k)
         model = make_model()
+        is_tuned = isinstance(model, (GridSearchCV, RandomizedSearchCV))
+        if key in existing_results and (not is_tuned or key in existing_tuning):
+            continue
+        tr, te = s["train"], s["test"]
         t0 = time.time()
         model.fit(X.iloc[tr], y[tr])
         fit_t = time.time() - t0
         if hasattr(model, "best_params_"):
-            tune_rows.append({"dataset": dataset, "model": model_name,
-                              "fold": k, "best_params": str(model.best_params_)})
+            tune_row = {"dataset": dataset, "model": model_name,
+                        "fold": k, "best_params": str(model.best_params_)}
+            _save(TUNE_OUT, [tune_row], ["dataset", "model", "fold"])
+            existing_tuning.add(key)
         t0 = time.time()
         proba = model.predict_proba(X.iloc[te])
         pred_t = time.time() - t0
+        if proba.shape != (len(te), len(model.classes_)):
+            raise ValueError(
+                f"{model_name} returned probability shape {proba.shape}; "
+                f"expected {(len(te), len(model.classes_))}"
+            )
         pred = model.classes_[proba.argmax(axis=1)]
         if n_classes == 2:
             auc = roc_auc_score(y[te], proba[:, 1])
         else:
             auc = roc_auc_score(y[te], proba, multi_class="ovr", average="macro")
-        rows.append({
+        result_row = {
             "dataset": dataset, "model": model_name, "fold": k,
             "roc_auc": auc,
             "accuracy": accuracy_score(y[te], pred),
             "f1_macro": f1_score(y[te], pred, average="macro"),
             "fit_time": fit_t, "predict_time": pred_t,
-        })
-    _save(pd.DataFrame(rows), OUT, dataset, model_name)
-    if tune_rows:
-        _save(pd.DataFrame(tune_rows), TUNE_OUT, dataset, model_name)
-    print(model_name, dataset, "AUC mean:", round(float(np.mean([r["roc_auc"] for r in rows])), 4))
+        }
+        _save(OUT, [result_row], ["dataset", "model", "fold"])
+        rows.append(result_row)
+        existing_results.add(key)
+    if rows:
+        print(model_name, dataset, "AUC mean:", round(float(np.mean([r["roc_auc"] for r in rows])), 4))
+    else:
+        print(model_name, dataset, "already complete")
 
 if __name__ == "__main__":
     from sklearn.dummy import DummyClassifier
