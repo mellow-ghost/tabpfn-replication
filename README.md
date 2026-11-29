@@ -58,6 +58,12 @@ benchmark, and OpenML task IDs from the [official Supplementary Table 1](https:/
 Learning-curve experiments use the same outer test folds and nested
 stratified subsets; run them with `python src/run_learning_curves.py`, then
 plot complete results with `python src/plot_learning_curves.py`.
+The reduced exploratory run in `config/learning_curves_partial.json` covers
+Vehicle, Segment, and bank-marketing at requested sizes 100, 500, 2,000, and
+10,000 (capped by each outer training set) for XGBoost and random forest.
+Without TabPFN, plot it with
+`python src/plot_learning_curves.py --without-tabpfn`; the figure is interim
+and does not provide the TabPFN/XGBoost crossover analysis for RQ2.
 
 For out-of-fold ROC/PR figures, first select two models from the completed
 summary and specify representative datasets. For example:
