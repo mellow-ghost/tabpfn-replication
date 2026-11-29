@@ -46,3 +46,23 @@ only when creating folds for newly downloaded or changed datasets.
 The TabPFN package may require a one-time manual model-license acceptance
 before downloading weights. After that is complete, include its smoke test
 with `$env:RUN_TABPFN_TESTS='1'; python -m unittest discover -s tests`.
+
+After all five folds are present for each model, build the main summary and
+ROC-AUC box plot with `python src/summarize_results.py`. Supply a verified
+paper-score CSV with columns `dataset,model,roc_auc` using
+`--paper-scores results/paper_scores.csv` to add per-dataset paper values.
+Learning-curve experiments use the same outer test folds and nested
+stratified subsets; run them with `python src/run_learning_curves.py`, then
+plot complete results with `python src/plot_learning_curves.py`.
+
+For out-of-fold ROC/PR figures, first select two models from the completed
+summary and specify representative datasets. For example:
+
+```powershell
+python src/run_oof_predictions.py --datasets diabetes segment --models tabpfn xgboost
+python src/plot_roc_pr.py --datasets diabetes segment --models tabpfn xgboost
+```
+
+OOF probabilities are saved per outer fold and reused on reruns. ROC curves
+are direct for binary data and macro one-vs-rest for multiclass; PR-AUC is
+reported only when the class-frequency ratio is at least 2:1.

@@ -23,12 +23,10 @@ def make_tabpfn():
     return TabPFNClassifier(random_state=SEED)
 
 
-def make_xgboost(n_iter=None):
+def make_xgboost_pipeline():
     from xgboost import XGBClassifier
 
-    config = _load_search_config()
-    search = config["search"]
-    pipeline = Pipeline([
+    return Pipeline([
         ("prep", make_preprocessor()),
         ("clf", XGBClassifier(
             random_state=SEED,
@@ -37,6 +35,12 @@ def make_xgboost(n_iter=None):
             verbosity=0,
         )),
     ])
+
+
+def make_xgboost(n_iter=None):
+    config = _load_search_config()
+    search = config["search"]
+    pipeline = make_xgboost_pipeline()
     distributions = {
         f"clf__{name}": values
         for name, values in config["xgboost"].items()
@@ -57,16 +61,20 @@ def make_xgboost(n_iter=None):
     )
 
 
-def make_random_forest(n_iter=None):
-    config = _load_search_config()
-    search = config["search"]
-    pipeline = Pipeline([
+def make_random_forest_pipeline():
+    return Pipeline([
         ("prep", make_preprocessor()),
         ("clf", RandomForestClassifier(
             random_state=SEED,
             n_jobs=1,
         )),
     ])
+
+
+def make_random_forest(n_iter=None):
+    config = _load_search_config()
+    search = config["search"]
+    pipeline = make_random_forest_pipeline()
     distributions = {
         f"clf__{name}": values
         for name, values in config["random_forest"].items()

@@ -10,7 +10,28 @@ from data import load
 OUT = Path("results/main_results.csv")
 TUNE_OUT = Path("results/tuning.csv")
 
-def _save(path, rows, key_columns):
+
+def calculate_metrics(y_true, probabilities, classes):
+    if probabilities.shape != (len(y_true), len(classes)):
+        raise ValueError(
+            f"Probability shape {probabilities.shape} does not match "
+            f"{(len(y_true), len(classes))}"
+        )
+    predictions = classes[probabilities.argmax(axis=1)]
+    if len(classes) == 2:
+        auc = roc_auc_score(y_true, probabilities[:, 1])
+    else:
+        auc = roc_auc_score(
+            y_true, probabilities, multi_class="ovr", average="macro"
+        )
+    return {
+        "roc_auc": auc,
+        "accuracy": accuracy_score(y_true, predictions),
+        "f1_macro": f1_score(y_true, predictions, average="macro"),
+    }
+
+
+def save_rows(path, rows, key_columns):
     if not rows:
         return
     new = pd.DataFrame(rows)
@@ -29,7 +50,12 @@ def evaluate(model_name, make_model, dataset, folds=None):
     X, y = load(dataset)
     y = LabelEncoder().fit_transform(y)
     splits = json.load(open(f"splits/{dataset}.json"))
-    n_classes = len(np.unique(y))
+    invalid_folds = (
+        set(folds).difference(range(len(splits)))
+        if folds is not None else set()
+    )
+    if invalid_folds:
+        raise ValueError(f"Unknown outer fold(s): {sorted(invalid_folds)}")
     rows = []
     existing_results = set()
     existing_tuning = set()
@@ -60,29 +86,18 @@ def evaluate(model_name, make_model, dataset, folds=None):
         if hasattr(model, "best_params_"):
             tune_row = {"dataset": dataset, "model": model_name,
                         "fold": k, "best_params": str(model.best_params_)}
-            _save(TUNE_OUT, [tune_row], ["dataset", "model", "fold"])
+            save_rows(TUNE_OUT, [tune_row], ["dataset", "model", "fold"])
             existing_tuning.add(key)
         t0 = time.time()
         proba = model.predict_proba(X.iloc[te])
         pred_t = time.time() - t0
-        if proba.shape != (len(te), len(model.classes_)):
-            raise ValueError(
-                f"{model_name} returned probability shape {proba.shape}; "
-                f"expected {(len(te), len(model.classes_))}"
-            )
-        pred = model.classes_[proba.argmax(axis=1)]
-        if n_classes == 2:
-            auc = roc_auc_score(y[te], proba[:, 1])
-        else:
-            auc = roc_auc_score(y[te], proba, multi_class="ovr", average="macro")
+        metrics = calculate_metrics(y[te], proba, model.classes_)
         result_row = {
             "dataset": dataset, "model": model_name, "fold": k,
-            "roc_auc": auc,
-            "accuracy": accuracy_score(y[te], pred),
-            "f1_macro": f1_score(y[te], pred, average="macro"),
+            **metrics,
             "fit_time": fit_t, "predict_time": pred_t,
         }
-        _save(OUT, [result_row], ["dataset", "model", "fold"])
+        save_rows(OUT, [result_row], ["dataset", "model", "fold"])
         rows.append(result_row)
         existing_results.add(key)
     if rows:
