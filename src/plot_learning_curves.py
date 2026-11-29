@@ -177,7 +177,29 @@ def plot_learning_curves(results, output_path=FIGURE_PATH, expected_folds=5):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--without-tabpfn",
+        action="store_true",
+        help="Save available-model curves only; no TabPFN crossover analysis",
+    )
+    args = parser.parse_args()
     results = pd.read_csv(RESULTS_PATH)
+    if "tabpfn" not in set(results["model"].unique()):
+        if not args.without_tabpfn:
+            parser.error(
+                "TabPFN results are missing; use --without-tabpfn for an "
+                "explicit partial plot"
+            )
+        output_path = FIGURE_PATH.with_name(
+            "learning_curves_without_tabpfn.pdf"
+        )
+        plot_learning_curves(results, output_path)
+        print(
+            f"Saved {output_path}; TabPFN gap/crossover analysis remains pending"
+        )
+        return
+
     plot_learning_curves(results)
     gaps, crossovers = learning_curve_gap_tables(results)
     gaps.to_csv(GAPS_PATH, index=False)

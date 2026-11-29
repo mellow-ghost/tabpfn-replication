@@ -2,6 +2,7 @@ import sys
 import unittest
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -9,7 +10,11 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from run_learning_curves import nested_stratified_order
-from plot_learning_curves import learning_curve_gap_tables, plot_learning_curves
+from plot_learning_curves import (
+    learning_curve_gap_tables,
+    main as plot_learning_curves_main,
+    plot_learning_curves,
+)
 
 
 class LearningCurveTests(unittest.TestCase):
@@ -37,6 +42,29 @@ class LearningCurveTests(unittest.TestCase):
             path = Path(directory) / "learning.pdf"
             plot_learning_curves(pd.DataFrame(rows), path)
             self.assertTrue(path.read_bytes().startswith(b"%PDF"))
+
+    def test_partial_plot_requires_flag_and_omits_crossover_outputs(self):
+        rows = [{
+            "dataset": "example",
+            "model": model,
+            "fold": fold,
+            "train_size": 100,
+            "roc_auc": 0.7 + fold * 0.01,
+        } for model in ("xgboost", "random_forest") for fold in range(5)]
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            results_path = directory / "learning_curves.csv"
+            figure_path = directory / "learning_curves.pdf"
+            pd.DataFrame(rows).to_csv(results_path, index=False)
+            with patch("plot_learning_curves.RESULTS_PATH", results_path):
+                with patch("plot_learning_curves.FIGURE_PATH", figure_path):
+                    with patch("sys.argv", [
+                        "plot_learning_curves.py", "--without-tabpfn"
+                    ]):
+                        plot_learning_curves_main()
+            partial_figure = directory / "learning_curves_without_tabpfn.pdf"
+            self.assertTrue(partial_figure.read_bytes().startswith(b"%PDF"))
+            self.assertFalse((directory / "learning_curve_gaps.csv").exists())
 
     def test_tabpfn_xgboost_crossover_is_bracketed_by_sample_sizes(self):
         rows = []
