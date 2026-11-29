@@ -43,9 +43,11 @@ its outer training fold. Raw data is not committed; `python src/data.py`
 downloads it to the ignored `data/raw/` directory. Run `python src/make_splits.py`
 only when creating folds for newly downloaded or changed datasets.
 
-The TabPFN package may require a one-time manual model-license acceptance
-before downloading weights. After that is complete, include its smoke test
-with `$env:RUN_TABPFN_TESTS='1'; python -m unittest discover -s tests`.
+The first TabPFN model download requires Prior Labs authentication and license
+acceptance. Complete the login from an interactive terminal, or configure the
+`TABPFN_TOKEN` environment variable locally for a non-interactive run. Never
+commit the token. To run the optional smoke test after authentication, use
+`$env:RUN_TABPFN_TESTS='1'; python -m unittest discover -s tests`.
 
 After all five folds are present for each model, build the main summary and
 ROC-AUC box plot with `python src/summarize_results.py`. Supply a verified
