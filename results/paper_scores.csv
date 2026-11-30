@@ -1,0 +1,11 @@
+dataset,model,roc_auc,roc_auc_std,paper_benchmark,paper_task_id
+vehicle,tabpfn,0.9732,0.0068,Classification Test Benchmark - Supplementary Table 1 (4h),190146
+vehicle,xgboost,0.9400,0.0106,Classification Test Benchmark - Supplementary Table 1 (4h),190146
+vehicle,random_forest,0.9315,0.0125,Classification Test Benchmark - Supplementary Table 1 (4h),190146
+vehicle,logreg,0.9486,0.0121,Classification Test Benchmark - Supplementary Table 1 (4h),190146
+vehicle,knn,0.9031,0.0122,Classification Test Benchmark - Supplementary Table 1 (4h),190146
+segment,tabpfn,0.9974,0.0012,Classification Test Benchmark - Supplementary Table 1 (4h),359963
+segment,xgboost,0.9963,0.0015,Classification Test Benchmark - Supplementary Table 1 (4h),359963
+segment,random_forest,0.9956,0.0014,Classification Test Benchmark - Supplementary Table 1 (4h),359963
+segment,logreg,0.9853,0.0047,Classification Test Benchmark - Supplementary Table 1 (4h),359963
+segment,knn,0.9867,0.0037,Classification Test Benchmark - Supplementary Table 1 (4h),359963
