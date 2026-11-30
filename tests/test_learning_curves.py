@@ -95,6 +95,33 @@ class LearningCurveTests(unittest.TestCase):
         self.assertEqual(crossovers.iloc[0]["status"], "observed crossover")
         self.assertEqual(crossovers.iloc[0]["uncertainty_bracket"], "100 to 200 rows")
 
+    def test_fold_specific_caps_align_for_plots_and_paired_gaps(self):
+        rows = []
+        for fold in range(5):
+            cap = 676 if fold < 3 else 677
+            for model, low, high in (
+                ("tabpfn", 0.65, 0.85),
+                ("xgboost", 0.75, 0.80),
+            ):
+                for size, score in ((100, low), (cap, high)):
+                    rows.append({
+                        "dataset": "example",
+                        "model": model,
+                        "fold": fold,
+                        "train_size": size,
+                        "roc_auc": score + fold * 0.001,
+                    })
+
+        results = pd.DataFrame(rows)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "learning.pdf"
+            plot_learning_curves(results, path)
+            self.assertTrue(path.read_bytes().startswith(b"%PDF"))
+        gaps, crossovers = learning_curve_gap_tables(results)
+        self.assertEqual(gaps["train_size"].tolist(), [100, 676])
+        self.assertEqual(crossovers.iloc[0]["status"], "observed crossover")
+        self.assertEqual(crossovers.iloc[0]["uncertainty_bracket"], "100 to 676 rows")
+
 
 if __name__ == "__main__":
     unittest.main()

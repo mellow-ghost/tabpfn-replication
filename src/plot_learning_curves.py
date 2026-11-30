@@ -14,16 +14,34 @@ GAPS_PATH = Path("results/learning_curve_gaps.csv")
 CROSSOVERS_PATH = Path("results/learning_curve_crossovers.csv")
 
 
+def _align_capped_sizes(results):
+    aligned = results.copy()
+    fold_maximum = aligned.groupby(
+        ["dataset", "model", "fold"]
+    )["train_size"].transform("max")
+    aligned["_fold_maximum"] = fold_maximum
+    common_maximum = aligned.groupby(
+        ["dataset", "model"]
+    )["_fold_maximum"].transform("min")
+    aligned["plot_train_size"] = np.where(
+        aligned["train_size"] == aligned["_fold_maximum"],
+        common_maximum,
+        aligned["train_size"],
+    ).astype(int)
+    return aligned.drop(columns="_fold_maximum")
+
+
 def learning_curve_gap_tables(results):
     models = set(results["model"].unique())
     if not {"tabpfn", "xgboost"}.issubset(models):
         raise ValueError("Crossover analysis requires TabPFN and XGBoost results")
 
+    results = _align_capped_sizes(results)
     gaps = []
     crossovers = []
     for dataset, dataset_results in results.groupby("dataset"):
         size_gaps = []
-        for train_size, size_results in dataset_results.groupby("train_size"):
+        for train_size, size_results in dataset_results.groupby("plot_train_size"):
             fold_scores = size_results.pivot(
                 index="fold", columns="model", values="roc_auc"
             )
@@ -94,20 +112,32 @@ def plot_learning_curves(results, output_path=FIGURE_PATH, expected_folds=5):
     if missing:
         raise ValueError(f"Learning-curve CSV is missing columns: {sorted(missing)}")
     incomplete = []
-    for (dataset, model, size), group in results.groupby(
-        ["dataset", "model", "train_size"]
-    ):
+    for (dataset, model), group in results.groupby(["dataset", "model"]):
         folds = set(group["fold"].astype(int))
-        if len(group) != expected_folds or folds != set(range(expected_folds)):
-            incomplete.append(f"{dataset}/{model}/{size}")
+        if folds != set(range(expected_folds)):
+            incomplete.append(f"{dataset}/{model} ({len(folds)} folds)")
     if incomplete:
         raise ValueError(
             "Learning curves need complete outer folds; incomplete groups: "
             + ", ".join(incomplete)
         )
 
-    datasets = sorted(results["dataset"].unique())
-    models = sorted(results["model"].unique())
+    aligned = _align_capped_sizes(results)
+    incomplete_sizes = []
+    for (dataset, model, size), group in aligned.groupby(
+        ["dataset", "model", "plot_train_size"]
+    ):
+        folds = set(group["fold"].astype(int))
+        if len(group) != expected_folds or folds != set(range(expected_folds)):
+            incomplete_sizes.append(f"{dataset}/{model}/{size}")
+    if incomplete_sizes:
+        raise ValueError(
+            "Learning curves need paired folds at each plotted size; incomplete "
+            "groups: " + ", ".join(incomplete_sizes)
+        )
+
+    datasets = sorted(aligned["dataset"].unique())
+    models = sorted(aligned["model"].unique())
     panel_count = len(datasets) + 1
     ncols = min(3, panel_count)
     nrows = (panel_count + ncols - 1) // ncols
@@ -116,10 +146,10 @@ def plot_learning_curves(results, output_path=FIGURE_PATH, expected_folds=5):
     )
 
     for ax, dataset in zip(axes.flat, datasets):
-        subset = results[results["dataset"] == dataset]
+        subset = aligned[aligned["dataset"] == dataset]
         for model in models:
             model_results = subset[subset["model"] == model]
-            grouped = model_results.groupby("train_size")["roc_auc"]
+            grouped = model_results.groupby("plot_train_size")["roc_auc"]
             sizes = grouped.mean().index.to_numpy()
             mean = grouped.mean().to_numpy()
             std = grouped.std().fillna(0).to_numpy()
@@ -133,19 +163,19 @@ def plot_learning_curves(results, output_path=FIGURE_PATH, expected_folds=5):
         ax.set_title(dataset)
         ax.set_xscale("log")
         ax.set_ylim(0, 1)
-        ax.set_xlabel("Training rows")
+        ax.set_xlabel("Training rows (capped across folds)")
         ax.set_ylabel("ROC-AUC")
         ax.grid(alpha=0.25)
 
     average_axis = axes.flat[len(datasets)]
     dataset_means = (
-        results.groupby(["dataset", "model", "train_size"], as_index=False)
+        aligned.groupby(["dataset", "model", "plot_train_size"], as_index=False)
         ["roc_auc"]
         .mean()
     )
     for model in models:
         model_means = dataset_means[dataset_means["model"] == model]
-        grouped = model_means.groupby("train_size")["roc_auc"]
+        grouped = model_means.groupby("plot_train_size")["roc_auc"]
         sizes = grouped.mean().index.to_numpy()
         mean = grouped.mean().to_numpy()
         std = grouped.std().fillna(0).to_numpy()
@@ -159,7 +189,7 @@ def plot_learning_curves(results, output_path=FIGURE_PATH, expected_folds=5):
     average_axis.set_title("Dataset average")
     average_axis.set_xscale("log")
     average_axis.set_ylim(0, 1)
-    average_axis.set_xlabel("Training rows")
+    average_axis.set_xlabel("Training rows (capped across folds)")
     average_axis.set_ylabel("ROC-AUC")
     average_axis.grid(alpha=0.25)
     average_axis.legend(title="Model")
