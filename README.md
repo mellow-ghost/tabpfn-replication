@@ -79,3 +79,46 @@ reported only when the class-frequency ratio is at least 2:1.
 The current partial OOF run compares XGBoost with random forest on
 bank-marketing, Vehicle, and Segment; reselect the final best-model pair after
 TabPFN results are available.
+
+## Analysis stream: cost, ablation, errors and improvement
+
+These scripts reuse the saved splits and the tuned hyperparameters in
+`results/tuning.csv` (via `src/final_models.py`), so nothing is re-searched.
+Each one skips work already saved in its results file, so an interrupted run
+can simply be started again. Run them from the repository root:
+
+```powershell
+python src/error_analysis.py      # seconds
+python src/profile_cost.py        # about 5-10 min
+python src/feature_importance.py  # about 2 min
+python src/run_ablation.py        # about 10 min
+python src/ensemble.py            # seconds, needs OOF predictions for both models
+```
+
+| Script | What it does | Outputs |
+|---|---|---|
+| `src/error_analysis.py` | Confusion matrices, most frequent class confusions and the most confident wrong predictions (with their feature values) from `results/oof_predictions.csv` | `figures/confusion_matrix_<dataset>.pdf`, `results/confusion_pairs.csv`, `results/error_examples.csv` |
+| `src/profile_cost.py` | Fit time, predict time and peak memory of every final model; each job runs in a fresh process. Search time comes from `results/main_results.csv` | `results/cost.csv`, `results/cost_summary.csv`, `figures/cost.pdf` |
+| `src/feature_importance.py` | Permutation importance (ROC-AUC drop) of a tuned model on the outer test folds | `results/feature_importance_<model>.csv`, `figures/feature_importance_<model>.pdf` |
+| `src/run_ablation.py` | One change at a time against the main-table model: no tuning, no scaling, ordinal encoding, diabetes zeros as missing, dropping bank-marketing call duration (V12), single-estimator TabPFN | `results/ablation.csv`, `results/ablation_summary.csv`, `figures/ablation.pdf` |
+| `src/ensemble.py` | Equal-weight average of two models' out-of-fold probabilities (default TabPFN + XGBoost) | `results/ensemble.csv`, `results/ensemble_summary.csv`, `figures/ensemble.pdf` |
+
+Ablation and ensemble changes are judged with the same rule as the main
+comparison: a change counts only when the mean paired ROC-AUC change is larger
+than the standard deviation of the paired fold differences.
+
+After TabPFN authentication, add it to the analysis with:
+
+```powershell
+$env:TABPFN_ALLOW_CPU_LARGE_DATASET="1"   # only when running on CPU
+python src/run_oof_predictions.py --datasets vehicle segment bank-marketing --models tabpfn xgboost
+python src/profile_cost.py --models tabpfn
+python src/run_ablation.py --models tabpfn --ablations single_tabpfn zeros_as_missing drop_duration
+python src/ensemble.py
+python src/error_analysis.py
+```
+
+Measured environment for the cost results: Intel Core i7-8650U @ 1.90GHz (4 cores), 8 GB RAM, Windows,
+Python 3.12.10, scikit-learn 1.9.1, XGBoost 3.4.1, pandas 3.1.1, numpy 2.5.5.
+Random forest and XGBoost run single-threaded (`n_jobs=1`), so timings are
+comparable across models.
