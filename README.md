@@ -24,6 +24,30 @@ python src/run_baselines.py
 python src/run_models.py
 ```
 
+Full pipeline in order (TabPFN steps are fastest on a GPU; see
+`notebooks/run_tabpfn_colab.ipynb`):
+
+```powershell
+python src/data.py
+python src/run_baselines.py
+python src/run_models.py
+python src/summarize_results.py --paper-scores results/paper_scores.csv
+python src/run_learning_curves.py --models tabpfn xgboost random_forest --datasets vehicle segment bank-marketing --sizes 100 500 2000 10000
+python src/plot_learning_curves.py
+python src/run_oof_predictions.py --models tabpfn xgboost
+python src/run_oof_predictions.py --models random_forest xgboost
+python src/plot_roc_pr.py --datasets vehicle segment bank-marketing --models tabpfn xgboost
+python src/profile_cost.py --models majority logreg knn random_forest xgboost tabpfn
+python src/run_ablation.py --models logreg knn random_forest xgboost tabpfn
+python src/feature_importance.py --model xgboost
+python src/error_analysis.py
+python src/ensemble.py
+python -m unittest discover -s tests
+```
+
+Every step saves after each fold and skips work already saved, so the
+committed `results/` files are reused unless they are deleted first.
+
 The fold-level output is written to `results/main_results.csv` after each
 completed fold. Re-running a model skips result folds already present. Tuning
 parameters are logged in `results/tuning.csv`. Search spaces, the shared
@@ -63,10 +87,9 @@ stratified subsets; run them with `python src/run_learning_curves.py`, then
 plot complete results with `python src/plot_learning_curves.py`.
 The reduced exploratory run in `config/learning_curves_partial.json` covers
 Vehicle, Segment, and bank-marketing at requested sizes 100, 500, 2,000, and
-10,000 (capped by each outer training set) for XGBoost and random forest.
-Without TabPFN, plot it with
-`python src/plot_learning_curves.py --without-tabpfn`; the figure is interim
-and does not provide the TabPFN/XGBoost crossover analysis for RQ2.
+10,000 (capped by each outer training set) for TabPFN v2, XGBoost and random
+forest. TabPFN learning curves were run on a Colab T4 GPU. Plot all three
+models with `python src/plot_learning_curves.py`.
 
 For out-of-fold ROC/PR figures, first select two models from the completed
 summary and specify representative datasets. For example:
@@ -79,9 +102,9 @@ python src/plot_roc_pr.py --datasets diabetes segment --models tabpfn xgboost
 OOF probabilities are saved per outer fold and reused on reruns. ROC curves
 are direct for binary data and macro one-vs-rest for multiclass; PR-AUC is
 reported only when the class-frequency ratio is at least 2:1.
-The current partial OOF run compares XGBoost with random forest on
-bank-marketing, Vehicle, and Segment; reselect the final best-model pair after
-TabPFN results are available.
+Out-of-fold predictions are saved for TabPFN v2, XGBoost and random forest on
+all six datasets. The ROC/PR figures compare TabPFN with XGBoost, the best
+model and the strongest tuned baseline in the main table.
 
 ## Analysis stream: cost, ablation, errors and improvement
 

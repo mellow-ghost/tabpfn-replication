@@ -1,0 +1,4 @@
+dataset,status,lower_size,upper_size,estimated_size,uncertainty_bracket
+bank-marketing,no observed crossover,,,,
+segment,no observed crossover,,,,
+vehicle,no observed crossover,,,,

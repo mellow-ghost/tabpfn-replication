@@ -1,12 +1,25 @@
 {
-  "datasets": ["vehicle", "segment", "bank-marketing"],
-  "models": ["xgboost", "random_forest"],
-  "requested_train_sizes": [100, 500, 2000, 10000],
+  "datasets": [
+    "vehicle",
+    "segment",
+    "bank-marketing"
+  ],
+  "models": [
+    "tabpfn",
+    "xgboost",
+    "random_forest"
+  ],
+  "requested_train_sizes": [
+    100,
+    500,
+    2000,
+    10000
+  ],
   "outer_folds": 5,
   "inner_folds": 3,
   "tuning_trials_per_model_per_size": 30,
   "seed": 42,
   "tuning_metric": "roc_auc_ovr",
   "evaluation_protocol": "Use the same held-out outer test fold for every subset size; cap sizes at the outer training size.",
-  "scope_note": "Reduced exploratory run. TabPFN is omitted pending local authentication, so this run cannot establish the TabPFN/XGBoost learning-curve crossover or answer RQ2."
+  "scope_note": "Reduced run on three datasets. TabPFN v2 (pinned; no tuning) was run on a Colab T4 GPU; XGBoost and random forest were tuned with 30 trials per size on the laptop CPU."
 }
