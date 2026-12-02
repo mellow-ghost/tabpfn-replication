@@ -1,0 +1,8 @@
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+tabpfn==10.3.0
+torch==2.14.1+cu130
+xgboost==3.4.1

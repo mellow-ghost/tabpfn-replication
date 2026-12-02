@@ -17,10 +17,18 @@ def _load_search_config():
         return json.load(config_file)
 
 
-def make_tabpfn():
-    from tabpfn import TabPFNClassifier
+def make_tabpfn(**overrides):
+    """TabPFN v2, the model evaluated in Hollmann et al. (Nature, 2025).
 
-    return TabPFNClassifier(random_state=SEED)
+    The installed package defaults to a newer TabPFN release, so the version
+    is pinned explicitly to keep this a replication of the published model.
+    """
+    from tabpfn import TabPFNClassifier
+    from tabpfn.constants import ModelVersion
+
+    return TabPFNClassifier.create_default_for_version(
+        ModelVersion.V2, random_state=SEED, **overrides
+    )
 
 
 def make_xgboost_pipeline():
