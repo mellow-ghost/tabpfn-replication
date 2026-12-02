@@ -14,7 +14,7 @@ pip install -r requirements.txt
 - src/: code
 - results/: result tables
 - figures/: plots
-
+One command: `python reproduce.py --quick` (short pilot) or `python reproduce.py` (full main table).
 ## How to reproduce
 Run these commands from the repository root after setting up the environment:
 
