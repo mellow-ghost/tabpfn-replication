@@ -43,10 +43,13 @@ its outer training fold. Raw data is not committed; `python src/data.py`
 downloads it to the ignored `data/raw/` directory. Run `python src/make_splits.py`
 only when creating folds for newly downloaded or changed datasets.
 
-The first TabPFN model download requires Prior Labs authentication and license
-acceptance. Complete the login from an interactive terminal, or configure the
-`TABPFN_TOKEN` environment variable locally for a non-interactive run. Never
-commit the token. To run the optional smoke test after authentication, use
+TabPFN is pinned to **v2**, the model evaluated in Hollmann et al. (Nature,
+2025), through `TabPFNClassifier.create_default_for_version(ModelVersion.V2)`
+in `src/models.py`; the installed package (tabpfn 10.3.0) would otherwise
+default to the newer TabPFN-3.5. The v2 weights download from Hugging Face on
+first use and need no Prior Labs login or license token. On a CPU-only machine,
+set `$env:TABPFN_ALLOW_CPU_LARGE_DATASET="1"` to allow more than 1,000
+training rows. To run the optional smoke test after authentication, use
 `$env:RUN_TABPFN_TESTS='1'; python -m unittest discover -s tests`.
 
 After all five folds are present for each model, build the main summary and
@@ -107,7 +110,7 @@ Ablation and ensemble changes are judged with the same rule as the main
 comparison: a change counts only when the mean paired ROC-AUC change is larger
 than the standard deviation of the paired fold differences.
 
-After TabPFN authentication, add it to the analysis with:
+To add TabPFN (v2) to the analysis:
 
 ```powershell
 $env:TABPFN_ALLOW_CPU_LARGE_DATASET="1"   # only when running on CPU

@@ -106,8 +106,8 @@ def drop_duration(X):
 
 
 def single_tabpfn(model_name, dataset, fold):
-    from tabpfn import TabPFNClassifier
-    return TabPFNClassifier(n_estimators=1, random_state=SEED)
+    from models import make_tabpfn
+    return make_tabpfn(n_estimators=1)
 
 
 # Each ablation: which models and datasets it applies to, how to build the
