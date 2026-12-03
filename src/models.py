@@ -19,8 +19,12 @@ def _load_search_config():
 
 def make_tabpfn():
     from tabpfn import TabPFNClassifier
+    from tabpfn.constants import ModelVersion
 
-    return TabPFNClassifier(random_state=SEED)
+    return TabPFNClassifier.create_default_for_version(
+        ModelVersion.V2,
+        random_state=SEED,
+    )
 
 
 def make_xgboost_pipeline():

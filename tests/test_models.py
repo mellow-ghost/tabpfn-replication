@@ -2,6 +2,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -31,6 +32,19 @@ class ModelWrapperTests(unittest.TestCase):
         probabilities = model.predict_proba(X.iloc[:5])
         self.assertEqual(probabilities.shape, (5, n_classes))
         self.assertTrue(np.allclose(probabilities.sum(axis=1), 1.0, atol=1e-5))
+
+    def test_tabpfn_wrapper_selects_paper_model_version(self):
+        from tabpfn.constants import ModelVersion
+
+        with patch(
+            "tabpfn.classifier.TabPFNClassifier.create_default_for_version"
+        ) as create_model:
+            make_tabpfn()
+
+        create_model.assert_called_once_with(
+            ModelVersion.V2,
+            random_state=42,
+        )
 
     @unittest.skipUnless(
         os.environ.get("RUN_TABPFN_TESTS") == "1",

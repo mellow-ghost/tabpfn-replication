@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from run_learning_curves import nested_stratified_order
 from plot_learning_curves import (
+    _common_dataset_sizes,
     learning_curve_gap_tables,
     main as plot_learning_curves_main,
     plot_learning_curves,
@@ -121,6 +122,22 @@ class LearningCurveTests(unittest.TestCase):
         self.assertEqual(gaps["train_size"].tolist(), [100, 676])
         self.assertEqual(crossovers.iloc[0]["status"], "observed crossover")
         self.assertEqual(crossovers.iloc[0]["uncertainty_bracket"], "100 to 676 rows")
+
+    def test_dataset_average_uses_only_sizes_shared_by_all_datasets(self):
+        dataset_means = pd.DataFrame([
+            {"dataset": dataset, "plot_train_size": size}
+            for dataset, sizes in (
+                ("vehicle", (100, 500, 676)),
+                ("segment", (100, 500, 1848)),
+                ("bank-marketing", (100, 500, 2000, 8000)),
+            )
+            for size in sizes
+        ])
+
+        self.assertEqual(
+            _common_dataset_sizes(dataset_means),
+            {100, 500},
+        )
 
 
 if __name__ == "__main__":

@@ -31,6 +31,17 @@ def _align_capped_sizes(results):
     return aligned.drop(columns="_fold_maximum")
 
 
+def _common_dataset_sizes(dataset_means):
+    sizes_by_dataset = [
+        set(group["plot_train_size"].astype(int))
+        for _, group in dataset_means.groupby("dataset")
+    ]
+    return (
+        set.intersection(*sizes_by_dataset)
+        if sizes_by_dataset else set()
+    )
+
+
 def learning_curve_gap_tables(results):
     models = set(results["model"].unique())
     if not {"tabpfn", "xgboost"}.issubset(models):
@@ -173,8 +184,17 @@ def plot_learning_curves(results, output_path=FIGURE_PATH, expected_folds=5):
         ["roc_auc"]
         .mean()
     )
+    common_sizes = _common_dataset_sizes(dataset_means)
+    if not common_sizes:
+        raise ValueError(
+            "The cross-dataset average requires at least one shared "
+            "training size"
+        )
     for model in models:
-        model_means = dataset_means[dataset_means["model"] == model]
+        model_means = dataset_means[
+            (dataset_means["model"] == model)
+            & dataset_means["plot_train_size"].isin(common_sizes)
+        ]
         grouped = model_means.groupby("plot_train_size")["roc_auc"]
         sizes = grouped.mean().index.to_numpy()
         mean = grouped.mean().to_numpy()
@@ -186,10 +206,10 @@ def plot_learning_curves(results, output_path=FIGURE_PATH, expected_folds=5):
             (mean + std).clip(0, 1),
             alpha=0.18,
         )
-    average_axis.set_title("Dataset average")
+    average_axis.set_title("Dataset average (common sizes only)")
     average_axis.set_xscale("log")
     average_axis.set_ylim(0, 1)
-    average_axis.set_xlabel("Training rows (capped across folds)")
+    average_axis.set_xlabel("Training rows (shared across datasets)")
     average_axis.set_ylabel("ROC-AUC")
     average_axis.grid(alpha=0.25)
     average_axis.legend(title="Model")
